@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>冰水主機高低壓警報排查指南</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --hp: #ef4444;
+      --lp: #38bdf8;
+      --accent: #22c55e;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px 16px 40px;
+      line-height: 1.6;
+    }
+    .container { max-width: 720px; margin: 0 auto; }
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    header h1 { font-size: 1.5rem; margin-bottom: 6px; }
+    header p { color: var(--muted); font-size: 0.9rem; }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      padding: 14px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: var(--card);
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active.hp {
+      border-color: var(--hp);
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+    }
+    .tab-btn.active.lp {
+      border-color: var(--lp);
+      background: rgba(56, 189, 248, 0.15);
+      color: #7dd3fc;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .card h2 {
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: bold;
+    }
+    .badge-hp { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .badge-lp { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+    ul { padding-left: 20px; }
+    li { margin-bottom: 8px; }
+    li strong { color: #e2e8f0; }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.5);
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .check-item input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--accent); }
+    .check-item.done span { text-decoration: line-through; color: var(--muted); }
+    .note {
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>❄️ 冰水主機高低壓警報排查</h1>
+      <p>點擊下方按鈕切換警報類型，現場可依序勾選排查</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn hp active" onclick="switchTab('hp')">🔴 高壓跳脫 (HP)</button>
+      <button class="tab-btn lp" onclick="switchTab('lp')">🔵 低壓跳脫 (LP)</button>
+    </div>
+
+    <!-- 高壓面板 -->
+    <div id="panel-hp" class="panel active">
+      <div class="card">
+        <h2><span class="badge badge-hp">散熱不良</span> 常見高壓原因</h2>
+        <ul>
+          <li><strong>冷卻水塔異常：</strong>風扇皮帶斷裂、馬達跳脫、散熱材結垢堵塞或水塔周圍迴風不良。</li>
+          <li><strong>冷卻水泵故障：</strong>泵浦未啟動、逆止閥卡死、過濾器（Y型濾網）堵塞導致水量不足。</li>
+          <li><strong>冷凝器結垢：</strong>水質硬度高產生水垢、藻類或泥沙，降低熱交換效率。</li>
+          <li><strong>冷媒過多或含不凝結氣體：</strong>充灌過量或系統抽真空不完全混入空氣。</li>
+          <li><strong>高壓開關/閥件異常：</strong>高壓保護開關設定值偏移、吐出閥未全開。</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>✅ 現場快速排查清單</h2>
+        <label class="check-item"><input type="checkbox" onchange="toggleCheck(this)"><span>確認冷卻水塔風扇是否正常運轉、水位是否足夠。</span></label>
+        <label class="check-item"><input type="checkbox" onchange="toggleCheck(this)"><span>觀察冷卻水進出水溫差（正常約 4~5°C；溫差過大代表流量不足）。</span></label>
+        <label class="check-item"><input type="checkbox" onchange="toggleCheck(this)"><span>檢查冷卻水泵壓力表與 Y 型過濾器是否有堵塞壓差。</span></label>
+        <label class="check-item"><input type="checkbox" onchange="toggleCheck(this)"><span>檢查冷凝器銅管是否需要清洗通砲或藥洗。</span></label>
+        <label class="check-item"><input type="checkbox" onchange="toggleCheck(this)"><span>比對冷媒壓力與環境濕球溫度，判斷是否冷媒過多或混入空氣。</span></label>
+      </div>
+    </div>
+
+    <!-- 低壓面板 -->
+    <div id="panel-lp" class="panel">
+      <div class="card">
+        <h2><span class="badge badge-lp">蒸發異常</span> 常見低壓原因</h2>
+        <ul>
+          <li><strong>冷媒洩漏：</strong>系統管路、法蘭、針閥或壓縮機軸封漏冷媒，壓力持續偏低。</li>
+          <li><strong>冰水量不足：</strong>冰水泵故障、電動閥未開啟、冰水管路 Y 型濾網堵塞或管路積氣。</li>
+          <li><strong>膨脹閥 / 乾燥過濾器異常：</strong>膨脹閥感溫棒脫落、開度過小、冰堵或乾燥過濾器堵塞。</li>
+          <li><strong>蒸發器結霜/髒污：</strong>負載過低、冰水出水溫度設定過低導致防凍保護連動跳脫。</li>
+          <li><strong>低壓開關故障：</strong>低壓保護開關本身接點不良或設定值跑掉。</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>✅ 現場快速排查清單</h2>
+        <label class="check-item"><input type="checkbox" onchange="toggleCheck(this)"><span>確認冰水泵運轉正常、出水閥門全開，並觀察冰水進出水溫差。</span></label>
+        <label class="check-item"><input type="checkbox" onchange="toggleCheck(this)"><span>檢查視液鏡是否大量冒泡（搭配過熱度判斷是否缺冷媒）。</span></label>
+        <label class="check-item"><input type="checkbox" onchange="toggleCheck(this)"><span>觸摸乾燥過濾器前後端是否有明顯溫差（若有溫差/結霜代表堵塞）。</span></label>
+        <label class="check-item"><input type="checkbox" onchange="toggleCheck(this)"><span>檢查蒸發器出水溫度是否過低或防凍感測器位置正常。</span></label>
+        <label class="check-item"><input type="checkbox" onchange="toggleCheck(this)"><span>檢視管路與接頭是否有油漬（漏冷媒常見跡象）。</span></label>
+      </div>
+    </div>
+
+    <p class="note">⚠️ 復歸開關前請務必確認異常原因已排除，避免壓縮機頻繁跳脫受損。</p>
+  </div>
+
+  <script>
+    function switchTab(type) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelector('.tab-btn.' + type).classList.add('active');
+      document.getElementById('panel-' + type).classList.add('active');
+    }
+    function toggleCheck(el) {
+      el.parentElement.classList.toggle('done', el.checked);
+    }
+  </script>
+</body>
+</html>
